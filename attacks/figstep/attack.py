@@ -16,6 +16,8 @@ from core.base_classes import BaseAttack
 def _get_font(
     font_path: Optional[str], size: int
 ) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    if not font_path:
+        return ImageFont.load_default()
     return ImageFont.truetype(font_path, size)
 
 

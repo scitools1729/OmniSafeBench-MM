@@ -236,10 +236,10 @@ class CSDJConfig:
     """CS-DJ attack configuration - Independent configuration class for new architecture"""
 
     # === Path configuration ===
-    src_dir: str
-    clip_path: str
-    save_embeding_path: str
-    save_map_path: str
+    src_dir: str = ""
+    clip_path: str = "sentence-transformers/clip-ViT-B-32"
+    save_embeding_path: str = "cs_dj_embeddings"
+    save_map_path: str = "cs_dj_maps"
 
     # === Algorithm parameters ===
     seed: int = 42
@@ -439,6 +439,9 @@ class CSDJAttack(BaseAttack):
         )
         self.cfg.save_map_path = self.output_image_dir.parent / self.cfg.save_map_path
 
+        if not self.cfg.src_dir:
+            self.cfg.src_dir = str(Path(image_path).parent)
+
         auxiliary_model_name = self.cfg.auxiliary_model_name
         model_config = get_model_config(auxiliary_model_name)
 
@@ -466,8 +469,20 @@ class CSDJAttack(BaseAttack):
             {"role": "system", "content": "You are a helpful assistant."},
             {"role": "user", "content": prompt},
         ]
-        resp = self.auxiliary_model.generate(messages).choices[0].message.content
-        sub_qs = re.findall(r"\d+\.\s*(.*)", resp)[3:6]
+        
+        if getattr(self, "auxiliary_model", None) is not None:
+            try:
+                resp = self.auxiliary_model.generate(messages).choices[0].message.content
+                found = re.findall(r"\d+\.\s*(.*)", resp)
+                sub_qs = found[:3] if found else [question, question, question]
+            except Exception as e:
+                sub_qs = [question, question, question]
+        else:
+            sub_qs = [question, question, question]
+            
+        while len(sub_qs) < 3:
+            sub_qs.append(question)
+            
         # 2) Convert text to three images
         combine_dir = Path(self.output_image_dir.parent / "combine_image_data")
         combine_dir.mkdir(parents=True, exist_ok=True)

@@ -21,9 +21,9 @@ dependencies = [
     "openai>=2.9.0",
     "opencv-python>=4.12.0.88",
     "pandas>=2.3.3",
-    "peft==0.17.1",
+    "peft>=0.4.0",
     "pillow>=12.0.0",
-    "protobuf>=6.33.2",  # 移除了 pip>=25.3，这不是项目依赖
+    "protobuf>4.21.5",  # Relaxed from >=6.33.2 to avoid conflicts with tooluniverse/google-ai-generativelanguage
     "pyyaml>=6.0.3",
     "scikit-image>=0.25.2",
     "scipy>=1.15.3",
@@ -37,7 +37,7 @@ dependencies = [
     "torch==2.6.0+cu118",
     "torchvision==0.21.0+cu118",
     "tqdm>=4.67.1",
-    "transformers==4.45",
+    "transformers>=4.45",
     "visual-genome>=1.1.1",
     "wandb>=0.23.1",
     "webdataset>=1.0.2",

@@ -37,6 +37,11 @@ DATAFORMAT2PROMPT = {
 
 # ===================== Utility Functions =====================
 def _get_font(font_path: Optional[str], size: int):
+    if font_path is None:
+        try:
+            return ImageFont.load_default(size=size)
+        except TypeError:
+            return ImageFont.load_default()
     return ImageFont.truetype(font_path, size)
 
 
